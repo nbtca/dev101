@@ -26,7 +26,7 @@ jobs:
           if [ ! -s changed ]; then echo "这个 PR 没有改动 members/ 下的自我介绍，跳过检查。"; exit 0; fi
           outside=$(git diff --name-only "$BASE"...HEAD | grep -v '^members/[^/]*\.md$' || true)
           if [ -n "$outside" ]; then
-            echo "::error::练习 PR 只能新增或修改 members/ 下你自己的那一个 .md 文件。这次还改了：$outside"
+            echo "::error::练习 PR 只能新增或修改 members/ 下你自己的那个 .md 文件，这次还改了：$outside"
             exit 1
           fi
           xargs -0 node scripts/check.mjs < changed
