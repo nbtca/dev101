@@ -15,7 +15,7 @@ function check(file) {
   }
   const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n")
   const m = text.match(/^---\n([\s\S]*?)\n---(\n|$)/)
-  if (!m) return [...problems, "文件开头要有两行 ---，中间写 name、github、major、joined 四项。照着 README 里的模板写。"]
+  if (!m) return [...problems, "文件开头要有两行 ---，中间写 name、github、major、joined 四项，照 README 里的模板写。"]
 
   const fields = Object.fromEntries(
     m[1].split("\n").map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean)
@@ -26,14 +26,14 @@ function check(file) {
     problems.push(`github 写的是 ${fields.github}，和文件名 ${name} 对不上。`)
   }
   if (fields.joined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(fields.joined)) {
-    problems.push(`joined 写成 2026-09 这样的年份和月份，现在是 ${fields.joined}。`)
+    problems.push(`joined 要写成 2026-09 这样的年份和月份，现在是 ${fields.joined}。`)
   }
 
   const body = text.slice(m[0].length).trim()
-  if ([...body.replace(/!\[[^\]]*\]\([^)]*\)/g, "")].length < 20) problems.push("正文太短了，至少写一两句话介绍自己。")
+  if ([...body.replace(/!\[[^\]]*\]\([^)]*\)/g, "")].length < 20) problems.push("正文太短，至少用一两句话介绍自己。")
   for (const [, alt, src] of body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g)) {
     if (!alt.trim()) problems.push(`图片 ${src} 缺少说明文字，写成 ![这张图展示了什么](${src})。`)
-    if (!/^https:\/\//.test(src)) problems.push(`图片 ${src} 要用 https:// 开头的网址。本仓库不收图片文件。`)
+    if (!/^https:\/\//.test(src)) problems.push(`图片 ${src} 要用 https:// 开头的网址，这个仓库不收图片文件。`)
   }
   return problems
 }
@@ -53,5 +53,5 @@ for (const file of files.filter((f) => existsSync(f))) {
     if (process.env.GITHUB_ACTIONS) console.log(`::error file=${rel}::${p}`)
   }
 }
-console.log(failed ? `\n${failed} 个文件需要修改。改完提交到同一个分支，PR 会自动更新。` : `检查了 ${files.length} 个文件，没有发现问题。`)
+console.log(failed ? `\n${failed} 个文件需要修改。改好后提交到同一个分支，PR 会自动更新。` : `检查了 ${files.length} 个文件，没有发现问题。`)
 process.exit(failed ? 1 : 0)
